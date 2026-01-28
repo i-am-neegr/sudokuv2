@@ -259,7 +259,7 @@
     }
 
     function connectWebSocket() {
-        const socket = new WebSocket('ws://' + window.location.host + '/ws');
+        const socket = new WebSocket((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + '/ws');
         stompClient = Stomp.over(socket);
         stompClient.connect({}, () => {
             stompClient.subscribe('/topic/' + gameId, (msg) => {
