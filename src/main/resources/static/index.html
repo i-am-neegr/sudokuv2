@@ -2,109 +2,164 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
     <title>Sudoku Multiplayer</title>
     <style>
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: #f8f9fa;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f8f8f8;
             margin: 0;
-            padding: 20px;
+            padding: 12px 8px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 100vh;
+            min-height: 100dvh;
+            color: #222;
         }
+
         h1 {
-            color: #2c3e50;
-            margin: 0.5em 0 0.8em;
+            font-size: 1.9rem;
+            margin: 0.6rem 0 1rem;
+            color: #333;
         }
+
         #start-screen, #game-screen {
             background: white;
-            padding: 2rem 2.5rem;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            max-width: 420px;
-            width: 100%;
-        }
-        button {
-            padding: 14px 28px;
-            font-size: 1.1rem;
-            margin: 0.6rem;
-            border: none;
             border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.15s;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 1.4rem 1.2rem;
+            width: 100%;
+            max-width: 420px;
         }
-        button:hover { transform: translateY(-1px); }
-        button.easy   { background: #a8e6cf; }
-        button.medium { background: #ffd3b6; }
-        button.hard   { background: #ffaaa5; color: white; }
-        button.join   { background: #c7ceea; }
+
+        #start-screen h2 {
+            text-align: center;
+            margin-bottom: 1.2rem;
+            font-size: 1.25rem;
+            color: #444;
+        }
+
+        .difficulty-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        button {
+            padding: 0.7rem 1.4rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #e0e0e0;
+            color: #333;
+            transition: background 0.15s;
+        }
+
+        button:hover, button:focus {
+            background: #d0d0d0;
+        }
+
+        button.easy   { background: #c8e6c9; }
+        button.medium { background: #fff9c4; }
+        button.hard   { background: #ffcdd2; }
+
+        button.join {
+            background: #bbdefb;
+            width: 100%;
+            margin-top: 1.2rem;
+        }
+
+        #join-url {
+            width: 100%;
+            padding: 0.7rem;
+            margin: 1rem 0 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        #game-screen {
+            display: none;
+            text-align: center;
+        }
+
+        #status {
+            margin: 0.8rem 0;
+            font-size: 1rem;
+            color: #555;
+        }
+
+        .grid-wrapper {
+            width: 100%;
+            max-width: 92vmin;
+            margin: 1rem auto;
+        }
 
         table#grid {
-            border-collapse: separate;
-            border-spacing: 0;
-            margin: 1.5rem auto;
+            border-collapse: collapse;
+            width: 100%;
             background: white;
-            border: 3px solid #2c3e50;
-            border-radius: 8px;
-            overflow: hidden;
+            border: 2px solid #444;
         }
+
         td {
-            width: 44px;
-            height: 44px;
-            text-align: center;
-            vertical-align: middle;
+            border: 1px solid #ccc;
+            width: 11.11%;
+            height: 0;
+            padding-bottom: 11.11%;           /* force square cells */
             position: relative;
         }
+
         td input {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             border: none;
-            font-size: 1.8rem;
+            font-size: clamp(14px, 5.2vmin, 20px);
             font-weight: 500;
             text-align: center;
             background: transparent;
-            color: #2c3e50;
-            transition: background 0.12s;
         }
-        td input:focus {
+
+        /* 3×3 block borders */
+        tr:nth-child(3n) td       { border-bottom: 2px solid #444; }
+        td:nth-child(3n)          { border-right:   2px solid #444; }
+        tr:first-child td         { border-top:     2px solid #444; }
+        td:first-child            { border-left:    2px solid #444; }
+
+        input.readonly {
+            font-weight: bold;
+            color: #444;
+        }
+
+        input.error {
+            background: #fff0f0;
+            color: #c00;
+        }
+
+        input:focus {
             outline: none;
-            background: #e3f2fd;
-        }
-        td input.error {
-            background: #ffebee;
-            color: #c62828;
-        }
-        td input.readonly {
-            background: #f5f5f5;
-            font-weight: 700;
-            color: #37474f;
-            cursor: default;
+            background: #e8f4ff;
         }
 
-        /* 3x3 block borders */
-        td { border: 1px solid #ddd; }
-        tr:nth-child(3n) td { border-bottom: 2px solid #555; }
-        td:nth-child(3n)   { border-right: 2px solid #555; }
-        tr:first-child td  { border-top: 2px solid #555; }
-        td:first-child     { border-left: 2px solid #555; }
-
-        #status, #share-info {
-            margin: 1rem 0;
-            color: #555;
-            font-size: 0.95rem;
-        }
-        #share-url {
-            font-family: monospace;
-            color: #1976d2;
+        #share-info {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #666;
             word-break: break-all;
         }
 
-        @media (max-width: 500px) {
-            td, td input { font-size: 1.5rem; width: 38px; height: 38px; }
-            #start-screen, #game-screen { padding: 1.5rem; }
+        #share-url {
+            color: #0066cc;
+        }
+
+        @media (min-width: 500px) {
+            body { padding: 16px 12px; }
+            h1 { font-size: 2.1rem; }
+            button { padding: 0.8rem 1.6rem; font-size: 1.05rem; }
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
@@ -114,37 +169,37 @@
 <h1>Sudoku</h1>
 
 <div id="start-screen">
-    <h2>Select Difficulty</h2>
-    <div>
+    <h2>Choose difficulty</h2>
+    <div class="difficulty-buttons">
         <button class="easy"   onclick="startGame('EASY')">Easy</button>
         <button class="medium" onclick="startGame('MEDIUM')">Medium</button>
         <button class="hard"   onclick="startGame('HARD')">Hard</button>
     </div>
-    <p style="margin-top: 2rem;">
-        Or join existing game:
-        <br>
-        <input type="text" id="join-url" placeholder="Paste game link here..." style="width: 100%; max-width: 360px; padding: 10px; margin: 10px 0;" />
-        <button class="join" onclick="joinExisting()">Join</button>
-    </p>
+
+    <p style="margin: 1.8rem 0 0.8rem; text-align:center; color:#555;">Or join existing game:</p>
+    <input type="text" id="join-url" placeholder="Paste game link here..." />
+    <button class="join" onclick="joinExisting()">Join</button>
 </div>
 
-<div id="game-screen" style="display:none;">
+<div id="game-screen">
     <div id="status"></div>
-    <table id="grid"></table>
+
+    <div class="grid-wrapper">
+        <table id="grid"></table>
+    </div>
+
     <div id="share-info">
-        <small>Share this link: <span id="share-url"></span></small>
+        Share this link: <span id="share-url"></span>
     </div>
 </div>
 
 <script>
     let gameId = new URLSearchParams(window.location.search).get('id');
     let stompClient = null;
-    let originalPuzzle = null; // to know which cells are fixed
+    let originalPuzzle = null;
+    let currentBoard = Array(9).fill().map(() => Array(9).fill(0));
 
-    // Auto-join if URL has ?id=
-    if (gameId) {
-        loadGameAndShowGrid();
-    }
+    if (gameId) loadGameAndShowGrid();
 
     async function startGame(difficulty) {
         document.getElementById('status').textContent = `Creating ${difficulty} game...`;
@@ -154,7 +209,7 @@
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ difficulty })
             });
-            if (!res.ok) throw new Error(await res.text() || "Failed");
+            if (!res.ok) throw new Error(await res.text() || 'Failed');
             const game = await res.json();
             gameId = game.id;
             history.pushState(null, '', `?id=${gameId}`);
@@ -171,12 +226,12 @@
         try {
             const parsed = new URL(url);
             gameId = parsed.searchParams.get('id');
-            if (!gameId) throw new Error("No game ID in link");
+            if (!gameId) throw new Error('No game ID');
             history.pushState(null, '', `?id=${gameId}`);
             document.getElementById('share-url').textContent = window.location.href;
             loadGameAndShowGrid();
         } catch (e) {
-            alert("Invalid link: " + e.message);
+            alert('Invalid link');
         }
     }
 
@@ -184,22 +239,21 @@
         let game = preloaded;
         if (!game) {
             const res = await fetch(`/api/game/${gameId}`);
-            if (!res.ok) {
-                document.getElementById('status').textContent = "Game not found.";
-                return;
-            }
+            if (!res.ok) return document.getElementById('status').textContent = 'Game not found';
             game = await res.json();
         }
 
         originalPuzzle = game.puzzle;
+        currentBoard = game.currentBoard?.map(r => [...r]) || game.puzzle.map(r => [...r]);
+
         document.getElementById('start-screen').style.display = 'none';
         document.getElementById('game-screen').style.display = 'block';
 
-        renderGrid(game.currentBoard || game.puzzle, game.puzzle);
+        renderGrid();
         connectWebSocket();
     }
 
-    function renderGrid(board, puzzle) {
+    function renderGrid() {
         const table = document.getElementById('grid');
         table.innerHTML = '';
 
@@ -208,89 +262,75 @@
             for (let c = 0; c < 9; c++) {
                 const td = tr.insertCell();
                 const input = document.createElement('input');
-                input.type = 'tel'; // better mobile keyboard
+                input.type = 'tel';
+                input.inputMode = 'numeric';
                 input.maxLength = 1;
                 input.id = `c${r}-${c}`;
-                input.value = board[r][c] || '';
+                input.value = currentBoard[r][c] || '';
 
-                if (puzzle[r][c] !== 0) {
+                if (originalPuzzle[r][c] !== 0) {
                     input.readOnly = true;
                     input.classList.add('readonly');
                 } else {
-                    input.addEventListener('input', (e) => {
-                        let val = e.target.value.replace(/\D/g,'');
-                        if (val > 9) val = val[0];
-                        e.target.value = val;
-                        if (val) {
-                            const isError = hasConflict(r, c, parseInt(val), board);
-                            e.target.classList.toggle('error', isError);
-                            sendUpdate(r, c, parseInt(val));
+                    input.addEventListener('input', e => {
+                        let v = e.target.value.replace(/\D/, '');
+                        e.target.value = v;
+                        currentBoard[r][c] = v ? +v : 0;
+
+                        if (v) {
+                            const err = hasConflict(r, c, +v);
+                            e.target.classList.toggle('error', err);
+                            sendUpdate(r, c, +v);
                         } else {
                             e.target.classList.remove('error');
-                            sendUpdate(r, c, 0); // clear
+                            sendUpdate(r, c, 0);
                         }
-                        board[r][c] = val ? parseInt(val) : 0;
                     });
                 }
+
                 td.appendChild(input);
             }
         }
     }
 
-    function hasConflict(row, col, num, board) {
-        // Check row
-        for (let c = 0; c < 9; c++) {
-            if (c !== col && board[row][c] === num) return true;
+    function hasConflict(r, c, num) {
+        for (let i = 0; i < 9; i++) {
+            if (i !== c && currentBoard[r][i] === num) return true;
+            if (i !== r && currentBoard[i][c] === num) return true;
         }
-        // Check column
-        for (let r = 0; r < 9; r++) {
-            if (r !== row && board[r][col] === num) return true;
-        }
-        // Check 3x3 box
-        const boxRow = Math.floor(row / 3) * 3;
-        const boxCol = Math.floor(col / 3) * 3;
-        for (let i = 0; i < 3; i++) {
-            for (let j = 0; j < 3; j++) {
-                if (boxRow + i !== row && boxCol + j !== col &&
-                    board[boxRow + i][boxCol + j] === num) return true;
-            }
-        }
+        const br = Math.floor(r/3)*3, bc = Math.floor(c/3)*3;
+        for (let i = 0; i < 3; i++)
+            for (let j = 0; j < 3; j++)
+                if ((br+i !== r || bc+j !== c) && currentBoard[br+i][bc+j] === num)
+                    return true;
         return false;
     }
 
     function connectWebSocket() {
-        const socket = new WebSocket((window.location.protocol === 'https:' ? 'wss://' : 'ws://') + window.location.host + '/ws');
+        const protocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const socket = new WebSocket(
+            (window.location.protocol === 'https:' ? 'wss://' : 'ws://') +
+            window.location.host +
+            '/ws'
+        );
         stompClient = Stomp.over(socket);
         stompClient.connect({}, () => {
-            stompClient.subscribe('/topic/' + gameId, (msg) => {
+            stompClient.subscribe('/topic/' + gameId, msg => {
                 const {row, col, value} = JSON.parse(msg.body);
-                const input = document.getElementById(`c${row}-${col}`);
-                if (input) {
-                    input.value = value || '';
-                    if (value && !input.readOnly) {
-                        const board = getCurrentBoard();
-                        input.classList.toggle('error', hasConflict(row, col, value, board));
-                    }
+                const el = document.getElementById(`c${row}-${col}`);
+                if (el) {
+                    el.value = value || '';
+                    currentBoard[row][col] = value || 0;
+                    if (value && !el.readOnly)
+                        el.classList.toggle('error', hasConflict(row, col, value));
                 }
             });
         });
     }
 
-    function sendUpdate(row, col, value) {
-        if (stompClient?.connected) {
-            stompClient.send("/app/update/" + gameId, {}, JSON.stringify({row, col, value}));
-        }
-    }
-
-    function getCurrentBoard() {
-        const board = Array(9).fill().map(()=>Array(9).fill(0));
-        for (let r = 0; r < 9; r++) {
-            for (let c = 0; c < 9; c++) {
-                const v = document.getElementById(`c${r}-${c}`)?.value;
-                board[r][c] = v ? parseInt(v) : 0;
-            }
-        }
-        return board;
+    function sendUpdate(r, c, v) {
+        if (stompClient?.connected)
+            stompClient.send("/app/update/" + gameId, {}, JSON.stringify({row:r, col:c, value:v}));
     }
 </script>
 </body>
